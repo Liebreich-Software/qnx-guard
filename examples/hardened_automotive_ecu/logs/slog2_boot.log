@@ -1,0 +1,6 @@
+Dec 03 14:15:01.008 procnto.1 default* 0 QNX OS 8.0.0 aarch64le booting on QEMU virt (ASLR=on, shm_guard=on, PAC=on)
+Dec 03 14:15:01.042 secpol.1 default* 0 Security policy /proc/boot/secpol.bin loaded successfully (5 types enforced)
+Dec 03 14:15:01.089 slogger2.4100 default* 0 slogger2 running as uid=20 type=slogger2_t
+Dec 03 14:15:01.140 io-sock.4104 default* 0 io-sock FreeBSD 13.2 stack initialized on vtnet0 as uid=30 type=io_sock_t
+Dec 03 14:15:01.195 sensor_gateway.4108 events* 0 Attached /dev/sensor/can0 as uid=100 type=sensor_gw_t
+Dec 03 14:15:01.210 diag_server.4112 events* 0 Attached /dev/diag/uds as uid=110 type=diag_t (0 denials)

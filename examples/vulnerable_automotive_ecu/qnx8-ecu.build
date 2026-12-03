@@ -1,0 +1,36 @@
+# Vulnerable QNX OS 8.0 Automotive ADAS/IVI ECU Buildfile (BEFORE Codelab Hardening)
+# Contains realistic misconfigurations and QNX 7.1 -> 8.0 migration mistakes for auditing.
+
+[virtual=aarch64le,raw] .bootstrap = {
+    startup-qemu-virt -Dpl011
+    PATH=/proc/boot:/bin:/sbin LD_LIBRARY_PATH=/proc/boot:/lib
+    # BUG 1: Instrumented kernel in production + ASLR disabled via -m~r + legacy [module=aps] removed in QNX 8.0!
+    [module=aps] procnto-smp-instr -mr -m~r -vv
+}
+
+[+script] .script = {
+    display_msg "Booting Automotive ECU (Vulnerable Baseline)..."
+
+    # BUG 2: Legacy APS removed in QNX 8.0
+    sched_aps ADAS_CRIT 60 10
+    sched_aps TELEMATICS 50 5
+
+    # BUG 3: Services started BEFORE secpolpush and WITHOUT on -T / on -u!
+    slogger2 &
+    qconn port=8000 &
+    io-pkt-v6-hc -d virtio &
+
+    # BUG 4: secpolpush happens AFTER daemons already started!
+    secpolpush
+
+    # BUG 5: References an undeclared secpol type 'ghost_diag_t' and runs as root
+    on -T ghost_diag_t diag_server &
+    on -T sensor_gw_t sensor_gateway &
+}
+
+# BUG 6: Invalid mkifs syntax (multiple brackets + space around =) and insecure perms!
+[uid=0] [gid = 0] [perms=0777] /proc/boot/sensor_gateway=bin/sensor_gateway
+[uid=0 gid=0 perms=4755] /proc/boot/diag_server=bin/diag_server
+[uid=0 gid=0 perms=0755] /proc/boot/qconn=qconn
+[uid=0 gid=0 perms=0755] /proc/boot/io-pkt-v6-hc=io-pkt-v6-hc
+# NOTE: /proc/boot/secpol.bin intentionally forgotten!

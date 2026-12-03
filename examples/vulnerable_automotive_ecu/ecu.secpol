@@ -1,0 +1,18 @@
+# Vulnerable QNX OS 8.0 Security Policy (BEFORE Codelab Hardening)
+type init_t;
+type slogger2_t;
+type sensor_gw_t;
+type telematics_t;
+type unused_legacy_t;
+
+# Over-privileged abilities on non-init services
+allow sensor_gw_t self:ability { nonroot mem_phys io interrupt able_priv setuid aps_root channel_connect };
+allow telematics_t self:ability { nonroot spawn_setuid:0-1000 mac_policy reboot };
+
+# Overly broad namespace hijacking wildcards
+allow_attach sensor_gw_t /;
+allow_link telematics_t /*;
+
+# Undeclared type referenced in IPC channel rule
+allow telematics_t ghost_bus_t:channel connect;
+allow sensor_gw_t slogger2_t:channel connect;

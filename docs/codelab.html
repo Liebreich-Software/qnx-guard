@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive QNX OS 8.0 Hardening Codelab — QNX-Guard</title>
+<style>
+  :root {
+    --bg: #0a101f;
+    --panel: #111827;
+    --panel-2: #1e293b;
+    --border: #273449;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --ok: #22c55e;
+    --bad: #ef4444;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    min-height: 100vh;
+  }
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  }
+  aside {
+    background: #0d1526;
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, #0284c7, #6366f1);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: #fff; font-size: 16px;
+  }
+  .brand h1 { font-size: 16px; font-weight: 700; }
+  .brand p { font-size: 12px; color: var(--muted); }
+
+  .progress-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+  }
+  .progress-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; color: var(--muted); }
+  .progress-head strong { color: var(--accent); }
+  .bar-bg { height: 7px; background: #070c17; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); width: 0%; transition: width .25s ease; }
+
+  .step-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .step-btn {
+    width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+    color: var(--muted); padding: 10px 12px; border-radius: 9px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; font-size: 13px; transition: all .15s;
+  }
+  .step-btn:hover { background: var(--panel); color: var(--text); }
+  .step-btn.active { background: rgba(56,189,248,0.12); border-color: rgba(56,189,248,0.4); color: var(--text); font-weight: 600; }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
+    background: var(--panel-2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;
+  }
+  .step-btn.done .step-num { background: rgba(34,197,94,0.2); border-color: var(--ok); color: #4ade80; }
+
+  main {
+    padding: 36px 48px 80px;
+    max-width: 1020px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 720px) { main { padding: 24px 18px 60px; } }
+
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(2,132,199,0.18), rgba(99,102,241,0.16));
+    border: 1px solid rgba(56,189,248,0.35);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 28px;
+  }
+  .hero-banner .eyebrow {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-weight: 700; margin-bottom: 6px;
+  }
+  .hero-banner h2 { font-size: 26px; line-height: 1.25; margin-bottom: 8px; }
+  .hero-banner p { font-size: 14px; color: #cbd5e1; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .tag {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(15,23,42,0.75); border: 1px solid var(--border); color: #cbd5e1;
+  }
+
+  .step-panel { display: none; animation: fadeIn .2s ease; }
+  .step-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .step-title { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+  .step-lead { font-size: 14.5px; color: #cbd5e1; margin-bottom: 20px; line-height: 1.65; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 18px;
+  }
+  .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; }
+
+  .code-wrap { position: relative; margin: 12px 0; }
+  pre {
+    background: #060b16; border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #e2e8f0;
+  }
+  .copy-btn {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 780px) { .diff-grid { grid-template-columns: 1fr; } }
+  .diff-bad pre { border-color: rgba(239,68,68,0.45); }
+  .diff-good pre { border-color: rgba(34,197,94,0.45); }
+  .diff-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .diff-bad .diff-label { color: #f87171; }
+  .diff-good .diff-label { color: #4ade80; }
+
+  .callout {
+    border-left: 4px solid var(--accent); background: rgba(56,189,248,0.08);
+    padding: 13px 16px; border-radius: 0 10px 10px 0; margin: 16px 0; font-size: 13.5px; color: #e2e8f0;
+  }
+  .callout.warn { border-left-color: var(--warn); background: rgba(245,158,11,0.09); }
+  .callout.ok { border-left-color: var(--ok); background: rgba(34,197,94,0.09); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: #7dd3fc; }
+
+  .check-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 20px;
+    padding: 12px 16px; background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+  }
+  .check-row input { width: 18px; height: 18px; accent-color: #22c55e; }
+
+  .nav-footer {
+    display: flex; justify-content: space-between; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border);
+  }
+  .btn {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 10px 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; color: #fff; }
+  .btn:hover { opacity: 0.92; }
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <div class="logo">QG</div>
+    <div>
+      <h1>QNX 8.0 Codelab</h1>
+      <p>15-Min Hardening Studio</p>
+    </div>
+  </div>
+
+  <div class="progress-box">
+    <div class="progress-head"><span>Lab Progress</span><strong id="prog-text">0 / 7 completed</strong></div>
+    <div class="bar-bg"><div class="bar-fill" id="prog-bar"></div></div>
+  </div>
+
+  <ul class="step-list" id="step-nav"></ul>
+
+  <div style="margin-top:auto;font-size:11.5px;color:var(--muted);line-height:1.5;">
+    <strong>QNX Global Hackathon 2026</strong><br>
+    Apache-2.0 Open-Source Tutorial<br>
+    ISO 26262-6 · UNECE R155 · EU CRA
+  </div>
+</aside>
+
+<main>
+  <div class="hero-banner">
+    <div class="eyebrow">Hands-On QNX OS 8.0 Developer Codelab</div>
+    <h2>Hardening a QNX OS 8.0 Automotive ECU from Grade F (0/100) to Grade A+ (100/100)</h2>
+    <p>Master QNX 8.0 <code>mkifs</code> buildfiles, Mandatory Access Control (<code>secpol</code>), <code>QNT_STACK</code> ELF binary hardening, <code>io-sock</code> migration, and <code>slog2info</code> telemetry verification in 15 minutes.</p>
+    <div class="meta-row">
+      <span class="tag">Target: QNX OS 8.0 (QEMU aarch64le / x86_64)</span>
+      <span class="tag">Duration: 15 Minutes</span>
+      <span class="tag">Zero Hardware Required</span>
+      <span class="tag">Host: Linux · macOS · Windows</span>
+    </div>
+  </div>
+
+  <!-- Step 0 -->
+  <section class="step-panel" data-title="0. Architecture &amp; Setup">
+    <h2 class="step-title">Step 0: Cross-Artifact QNX 8.0 Security Model &amp; Setup</h2>
+    <p class="step-lead">Unlike monolithic Linux images, QNX OS 8.0 security relies on tight coordination between your <code>.build</code> boot image, compiled <code>secpol.bin</code> policy, <code>qcc</code> ELF notes (<code>QNT_STACK</code>), and <code>slog2</code> runtime telemetry. Build <code>qnx-guard</code> and our real ELF fixtures in 5 seconds:</p>
+    <div class="card">
+      <h3>Build the Zero-Dependency Host Binary &amp; Real ELF Fixtures</h3>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>make build fixtures
+./bin/qnx-guard version
+./bin/qnx-guard rules | head -n 12</pre>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>No Physical Hardware Required:</strong> Everything in this codelab runs locally on Linux, macOS, or Windows. If you also have the free <strong>QNX Everywhere SDP 8.0</strong> installed, Step 5 includes exact <code>secpolcompile</code>, <code>mkifs</code>, and <code>qemu-system-aarch64</code> commands.
+    </div>
+    <label class="check-row"><input type="checkbox" onchange="toggleDone(0, this.checked)"> Mark Step 0 completed</label>
+  </section>
+
+  <!-- Step 1 -->
+  <section class="step-panel" data-title="1. Audit Vulnerable ECU">
+    <h2 class="step-title">Step 1: Audit the Vulnerable Automotive ECU Baseline</h2>
+    <p class="step-lead">Run <code>qnx-guard</code> against <code>examples/vulnerable_automotive_ecu</code> to generate terminal, JSON, SARIF 2.1.0, Markdown, and interactive HTML compliance reports:</p>
+    <div class="card">
+      <h3>Run Full Multi-Artifact Audit</h3>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>./bin/qnx-guard audit ./examples/vulnerable_automotive_ecu --out-dir ./output/vulnerable</pre>
+      </div>
+      <table>
+        <thead><tr><th>Metric</th><th>Vulnerable Baseline</th><th>Hardened Goal</th></tr></thead>
+        <tbody>
+          <tr><td>Readiness Score / Grade</td><td style="color:#f87171;font-weight:700;">0 / 100 (Grade F)</td><td style="color:#4ade80;font-weight:700;">100 / 100 (Grade A+)</td></tr>
+          <tr><td>Critical / High Findings</td><td style="color:#f87171;">23 Critical · 25 High</td><td style="color:#4ade80;">0 Critical · 0 High</td></tr>
+          <tr><td>ISO 26262-6 / UNECE R155 / EU CRA</td><td style="color:#f87171;">ALL FAIL (0%)</td><td style="color:#4ade80;">ALL PASS (100%)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <label class="check-row"><input type="checkbox" onchange="toggleDone(1, this.checked)"> Mark Step 1 completed</label>
+  </section>
+
+  <!-- Step 2 -->
+  <section class="step-panel" data-title="2. QNX 8.0 Kernel &amp; Migration">
+    <h2 class="step-title">Step 2: Fix QNX 8.0 Migration Blockers &amp; procnto Hardening</h2>
+    <p class="step-lead">Two major breaking architectural changes catch teams upgrading from QNX 7.1 to QNX OS 8.0: <strong>Adaptive Partitioning (APS) was discontinued and removed</strong>, and <strong><code>io-pkt</code> was replaced by <code>io-sock</code></strong>. Also remember QNX's subtle <code>procnto</code> rule: <strong>only the final <code>-m</code> option takes effect!</strong></p>
+    <div class="diff-grid">
+      <div class="card diff-bad">
+        <div class="diff-label">Before (Vulnerable / Breaks QNX 8.0)</div>
+        <pre>[module=aps] procnto-smp-instr -mr -m~r -vv
+
+sched_aps ADAS_CRIT 60 10
+qconn port=8000 &amp;
+io-pkt-v6-hc -d virtio &amp;
+[uid=0] [gid = 0] [perms=0777] /proc/boot/sensor_gateway</pre>
+      </div>
+      <div class="card diff-good">
+        <div class="diff-label">After (Hardened QNX OS 8.0)</div>
+        <pre>procnto-smp -mrg -U
+
+secpolpush
+on -T slogger2_t -u 20:20 slogger2
+on -T io_sock_t  -u 30:30 io-sock -m pci -d virtio_net
+[uid=100 gid=100 perms=0555] /proc/boot/sensor_gateway</pre>
+      </div>
+    </div>
+    <div class="callout warn">
+      <strong>Try the Dedicated QNX 7.1 → 8.0 Migration Scanner:</strong>
+      <code>./bin/qnx-guard migrate ./examples/legacy_qnx71_migration</code>
+    </div>
+    <label class="check-row"><input type="checkbox" onchange="toggleDone(2, this.checked)"> Mark Step 2 completed</label>
+  </section>
+
+  <!-- Step 3 -->
+  <section class="step-panel" data-title="3. Least-Privilege Secpol">
+    <h2 class="step-title">Step 3: Author &amp; Enforce QNX 8.0 Mandatory Access Control (secpol)</h2>
+    <p class="step-lead">Generate a clean least-privilege <code>secpol</code> baseline automatically from your buildfile, then scope every hardware memory range and <code>allow_attach</code> path:</p>
+    <div class="card">
+      <h3>Auto-Generate Policy Skeleton &amp; Compile with secpolcompile</h3>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>./bin/qnx-guard fix ./examples/vulnerable_automotive_ecu --out /tmp/ecu_hardened.secpol
+# On QNX SDP 8.0 host:
+# secpolcompile -o secpol.bin ecu.secpol</pre>
+      </div>
+    </div>
+    <div class="diff-grid">
+      <div class="card diff-bad">
+        <div class="diff-label">Before (Over-Privileged &amp; Wildcard Hijack)</div>
+        <pre>allow sensor_gw_t self:ability {
+  nonroot mem_phys io interrupt able_priv setuid aps_root
+};
+allow_attach sensor_gw_t /;</pre>
+      </div>
+      <div class="card diff-good">
+        <div class="diff-label">After (Scoped Least Privilege)</div>
+        <pre>allow_attach sensor_gw_t /dev/sensor/can0;
+allow sensor_gw_t self:ability {
+  nonroot mem_phys:0x12000000-0x12001000
+};
+allow sensor_gw_t slogger2_t:channel connect;</pre>
+      </div>
+    </div>
+    <label class="check-row"><input type="checkbox" onchange="toggleDone(3, this.checked)"> Mark Step 3 completed</label>
+  </section>
+
+  <!-- Step 4 -->
+  <section class="step-panel" data-title="4. ELF &amp; QNT_STACK Checksec">
+    <h2 class="step-title">Step 4: Verify ELF Binary Mitigations &amp; QNX QNT_STACK Notes</h2>
+    <p class="step-lead">QNX 8.0's <code>qcc</code> compiler driver enables PIE, Full RELRO, NX stack (via QNX ELF note <code>QNT_STACK</code>, type <code>3</code>), and <code>-fstack-protector-strong</code> by default — but invoking raw <code>ntoaarch64-gcc</code> silently drops stack canaries! Audit both binaries across hosts:</p>
+    <div class="card">
+      <h3>Inspect Vulnerable vs. Hardened Real ELF Fixtures</h3>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>./bin/qnx-guard checksec ./examples/vulnerable_automotive_ecu/bin
+./bin/qnx-guard checksec ./examples/hardened_automotive_ecu/bin</pre>
+      </div>
+      <table>
+        <thead><tr><th>Mitigation</th><th>Vulnerable ELF</th><th>Hardened ELF (qcc + PAC)</th></tr></thead>
+        <tbody>
+          <tr><td>PIE (ASLR-ready)</td><td style="color:#f87171;">NO (ET_EXEC)</td><td style="color:#4ade80;">YES (ET_DYN + PIE)</td></tr>
+          <tr><td>RELRO</td><td style="color:#f87171;">None</td><td style="color:#4ade80;">Full (RELRO + BIND_NOW)</td></tr>
+          <tr><td>QNX <code>QNT_STACK</code> (type=3)</td><td style="color:#f87171;">EXEC (noexec=0)</td><td style="color:#4ade80;">NX (noexec=1)</td></tr>
+          <tr><td>Stack Canary / Fortify</td><td style="color:#f87171;">NO / NO</td><td style="color:#4ade80;">YES / YES</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <label class="check-row"><input type="checkbox" onchange="toggleDone(4, this.checked)"> Mark Step 4 completed</label>
+  </section>
+
+  <!-- Step 5 -->
+  <section class="step-panel" data-title="5. QEMU Telemetry &amp; Re-Audit">
+    <h2 class="step-title">Step 5: Verify slog2info Telemetry &amp; Hit 100/100 Grade A+</h2>
+    <p class="step-lead">Run the hardened audit gate with <code>--fail-on low</code> and confirm every single regulatory standard flips from FAIL to 100% PASS:</p>
+    <div class="card">
+      <h3>Run Strict Production Gate &amp; QEMU Helper</h3>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>./bin/qnx-guard audit ./examples/hardened_automotive_ecu --out-dir ./output/hardened --fail-on low
+./scripts/run_qemu_codelab.sh ./examples/hardened_automotive_ecu</pre>
+      </div>
+    </div>
+    <div class="callout ok">
+      <strong>Verified Outcome:</strong> <code>Score: 100/100 [Grade A+]</code> · <code>0 CRITICAL | 0 HIGH | 0 MEDIUM | 0 LOW</code> · All 5 compliance standards (<code>ISO 26262-6</code>, <code>ISO/SAE 21434</code>, <code>UNECE R155</code>, <code>IEC 62443-4-2</code>, <code>EU CRA</code>) at <strong>100% PASS</strong>!
+    </div>
+    <label class="check-row"><input type="checkbox" onchange="toggleDone(5, this.checked)"> Mark Step 5 completed</label>
+  </section>
+
+  <!-- Step 6 -->
+  <section class="step-panel" data-title="6. CI/CD SARIF Quality Gate">
+    <h2 class="step-title">Step 6: Automate QNX 8.0 Compliance in GitHub Actions (SARIF 2.1.0)</h2>
+    <p class="step-lead">Prevent security regressions on every pull request by uploading <code>qnx-guard</code>'s SARIF 2.1.0 report directly into GitHub Code Scanning:</p>
+    <div class="card">
+      <h3>GitHub Actions Workflow (.github/workflows/qnx-guard.yml)</h3>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>- name: Run QNX-Guard Compliance Gate
+  run: |
+    ./qnx-guard audit ./ecu-image --target qnx80 --profile prod \
+      --out-dir ./qnx-reports --fail-on high
+- name: Upload SARIF to GitHub Security Tab
+  uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: ./qnx-reports/report.sarif</pre>
+      </div>
+    </div>
+    <label class="check-row"><input type="checkbox" onchange="toggleDone(6, this.checked)"> Mark Step 6 completed — Lab Finished!</label>
+  </section>
+
+  <div class="nav-footer">
+    <button class="btn" id="prev-btn" onclick="goStep(current - 1)">&larr; Previous Step</button>
+    <button class="btn btn-primary" id="next-btn" onclick="goStep(current + 1)">Next Step &rarr;</button>
+  </div>
+</main>
+
+<script>
+const panels = Array.from(document.querySelectorAll(".step-panel"));
+const nav = document.getElementById("step-nav");
+let current = 0;
+let done = JSON.parse(localStorage.getItem("qnx_codelab_done") || "[]");
+
+panels.forEach((p, idx) => {
+  const li = document.createElement("li");
+  const btn = document.createElement("button");
+  btn.className = "step-btn";
+  btn.innerHTML = '<span class="step-num">' + idx + '</span><span>' + p.dataset.title + '</span>';
+  btn.onclick = () => goStep(idx);
+  li.appendChild(btn);
+  nav.appendChild(li);
+  const cb = p.querySelector('input[type="checkbox"]');
+  if (cb && done.includes(idx)) cb.checked = true;
+});
+
+function updateUI() {
+  panels.forEach((p, i) => p.classList.toggle("active", i === current));
+  const btns = nav.querySelectorAll(".step-btn");
+  btns.forEach((b, i) => {
+    b.classList.toggle("active", i === current);
+    b.classList.toggle("done", done.includes(i));
+  });
+  document.getElementById("prev-btn").style.visibility = current === 0 ? "hidden" : "visible";
+  document.getElementById("next-btn").textContent = current === panels.length - 1 ? "Done" : "Next Step \u2192";
+  const pct = Math.round((done.length / panels.length) * 100);
+  document.getElementById("prog-bar").style.width = pct + "%";
+  document.getElementById("prog-text").textContent = done.length + " / " + panels.length + " completed";
+}
+
+function goStep(idx) {
+  if (idx < 0 || idx >= panels.length) return;
+  current = idx;
+  updateUI();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleDone(idx, checked) {
+  if (checked && !done.includes(idx)) done.push(idx);
+  if (!checked) done = done.filter(x => x !== idx);
+  localStorage.setItem("qnx_codelab_done", JSON.stringify(done));
+  updateUI();
+}
+
+function copyCode(btn) {
+  const pre = btn.parentElement.querySelector("pre");
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = old, 1400);
+  });
+}
+
+updateUI();
+</script>
+</body>
+</html>

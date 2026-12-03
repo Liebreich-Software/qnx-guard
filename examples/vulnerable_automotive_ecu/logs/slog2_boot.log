@@ -1,0 +1,9 @@
+Dec 03 14:01:02.011 procnto.1 default* 0 QNX OS 8.0.0 aarch64le booting on QEMU virt
+Dec 03 14:01:02.044 procnto.1 vmm 0 WARNING: ASLR disabled via -m~r option
+Dec 03 14:01:02.118 startup.2 boot 0 sched_aps: not supported on QNX OS 8.0 (ENOTSUP)
+Dec 03 14:01:02.210 qconn.12290 default* 0 qconn started listening on port 8000
+Dec 03 14:01:02.312 io-pkt.12295 error* 1 io-pkt-v6-hc: binary not found / deprecated in QNX 8.0
+Dec 03 14:01:02.405 secpolpush.12301 error* 2 secpolpush failed: /proc/boot/secpol.bin No such file or directory
+Dec 03 14:01:03.112 secpol.1 default* 3 secpol: ability mem_phys denied (EPERM) for sensor_gateway pid=16388
+Dec 03 14:01:04.519 procnto.1 fault 11 Process sensor_gateway (pid=16388) terminated with SIGSEGV (memory fault)
+Dec 03 14:01:05.002 tracelogger.16400 trace 0 WARNING: priority inversion detected on mutex 0x4020 (dropped events=12)

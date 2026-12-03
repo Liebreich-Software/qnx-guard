@@ -1,0 +1,19 @@
+# Legacy QNX SDP 7.1 Buildfile for Migration Readiness Testing (`qnx-guard migrate`)
+
+[virtual=x86_64,bios] .bootstrap = {
+    startup-x86
+    PATH=/proc/boot:/bin:/sbin LD_LIBRARY_PATH=/proc/boot:/lib
+    [module=aps] procnto-smp-instr -vv
+}
+
+[+script] .script = {
+    # Legacy APS partitions summing to 110% (invalid even on QNX 7.1, removed in QNX 8.0)
+    sched_aps CONTROL 65 10
+    sched_aps NETWORK 45 5
+
+    slogger &
+    on -X aps=NETWORK io-pkt-v4-hc -d /lib/dll/devnp-e1000.so
+    qconn &
+}
+
+[uid=0 gid=0 perms=0755] /proc/boot/io-pkt-v4-hc=io-pkt-v4-hc

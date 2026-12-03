@@ -1,0 +1,266 @@
+{
+  "tool_version": "1.0.0",
+  "generated_at": "2026-12-03T18:47:06.789875301Z",
+  "target_path": "./examples/hardened_automotive_ecu",
+  "target_os": "qnx80",
+  "profile": "prod",
+  "score": 100,
+  "grade": "A+",
+  "artifacts_count": 5,
+  "summary": {
+    "CRITICAL": 0,
+    "HIGH": 0,
+    "INFO": 0,
+    "LOW": 0,
+    "MEDIUM": 0
+  },
+  "findings": null,
+  "buildfiles": [
+    {
+      "file": "qnx8-ecu.build",
+      "kernel_binary": "procnto-smp",
+      "procnto_flags": "-mrg -U",
+      "aslr_enabled": true,
+      "guard_pages": true,
+      "pac_flag_enabled": true,
+      "has_secpol_bin": true,
+      "has_secpolpush": true,
+      "secpolpush_line": 15,
+      "uses_legacy_aps": false,
+      "uses_legacy_iopkt": false,
+      "uses_iosock": true,
+      "has_qconn": false,
+      "services": [
+        {
+          "command": "on -T slogger2_t -u 20:20 slogger2",
+          "binary": "slogger2",
+          "secpol_type": "slogger2_t",
+          "run_uid": "20:20",
+          "uses_on_t": true,
+          "uses_on_u": true,
+          "line": 18,
+          "before_secpolpush": false,
+          "file": "qnx8-ecu.build"
+        },
+        {
+          "command": "on -T io_sock_t -u 30:30 io-sock -m pci -d virtio_net",
+          "binary": "io-sock",
+          "secpol_type": "io_sock_t",
+          "run_uid": "30:30",
+          "uses_on_t": true,
+          "uses_on_u": true,
+          "line": 22,
+          "before_secpolpush": false,
+          "file": "qnx8-ecu.build"
+        },
+        {
+          "command": "on -T sensor_gw_t -u 100:100 -R 0x2 sensor_gateway",
+          "binary": "sensor_gateway",
+          "secpol_type": "sensor_gw_t",
+          "run_uid": "100:100",
+          "uses_on_t": true,
+          "uses_on_u": true,
+          "line": 26,
+          "before_secpolpush": false,
+          "file": "qnx8-ecu.build"
+        },
+        {
+          "command": "on -T diag_t -u 110:110 -R 0x4 diag_server",
+          "binary": "diag_server",
+          "secpol_type": "diag_t",
+          "run_uid": "110:110",
+          "uses_on_t": true,
+          "uses_on_u": true,
+          "line": 27,
+          "before_secpolpush": false,
+          "file": "qnx8-ecu.build"
+        }
+      ]
+    }
+  ],
+  "secpol": {
+    "files": [
+      "ecu.secpol"
+    ],
+    "types": [
+      "diag_t",
+      "init_t",
+      "io_sock_t",
+      "sensor_gw_t",
+      "slogger2_t"
+    ],
+    "channel_edges": [
+      {
+        "source": "io_sock_t",
+        "target": "slogger2_t",
+        "permissions": [
+          "connect"
+        ],
+        "line": 20
+      },
+      {
+        "source": "sensor_gw_t",
+        "target": "slogger2_t",
+        "permissions": [
+          "connect"
+        ],
+        "line": 25
+      },
+      {
+        "source": "diag_t",
+        "target": "sensor_gw_t",
+        "permissions": [
+          "connect"
+        ],
+        "line": 30
+      },
+      {
+        "source": "diag_t",
+        "target": "slogger2_t",
+        "permissions": [
+          "connect"
+        ],
+        "line": 31
+      }
+    ],
+    "attach_edges": [
+      {
+        "type_name": "slogger2_t",
+        "path_pattern": "/dev/slog2",
+        "kind": "attach",
+        "line": 14
+      },
+      {
+        "type_name": "io_sock_t",
+        "path_pattern": "/dev/socket",
+        "kind": "attach",
+        "line": 18
+      },
+      {
+        "type_name": "sensor_gw_t",
+        "path_pattern": "/dev/sensor/can0",
+        "kind": "attach",
+        "line": 23
+      },
+      {
+        "type_name": "diag_t",
+        "path_pattern": "/dev/diag/uds",
+        "kind": "attach",
+        "line": 28
+      }
+    ],
+    "ability_grants": [
+      {
+        "type_name": "init_t",
+        "ability": "mac_policy",
+        "line": 11,
+        "dangerous": false
+      },
+      {
+        "type_name": "slogger2_t",
+        "ability": "pathspace",
+        "line": 15,
+        "dangerous": false
+      },
+      {
+        "type_name": "io_sock_t",
+        "ability": "pathspace",
+        "line": 19,
+        "dangerous": false
+      },
+      {
+        "type_name": "sensor_gw_t",
+        "ability": "mem_phys",
+        "subrange": "0x12000000-0x12001000",
+        "line": 24,
+        "dangerous": false
+      }
+    ]
+  },
+  "elf_binaries": [
+    {
+      "file": "bin/sensor_gateway",
+      "machine": "EM_AARCH64",
+      "elf_type": "ET_DYN",
+      "is_qnx_binary": true,
+      "pie": true,
+      "relro": "Full",
+      "nx": true,
+      "qnt_stack_present": true,
+      "qnt_stack_noexec": true,
+      "stack_canary": true,
+      "fortify": true,
+      "aarch64_pac": true,
+      "aarch64_bti": true,
+      "has_debug_info": false,
+      "has_ubsan": false,
+      "needed_libs": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    }
+  ],
+  "slog": {
+    "files": [
+      "logs/slog2_boot.log"
+    ],
+    "total_lines": 6,
+    "secpol_denials": 0,
+    "procnto_faults": 0,
+    "migration_errors": 0,
+    "runtime_warnings": 0,
+    "trace_anomalies": 0
+  },
+  "standards": [
+    {
+      "standard": "ISO 26262-6",
+      "passed": true,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "total_hits": 0,
+      "readiness_pct": 100
+    },
+    {
+      "standard": "ISO/SAE 21434",
+      "passed": true,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "total_hits": 0,
+      "readiness_pct": 100
+    },
+    {
+      "standard": "UNECE R155",
+      "passed": true,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "total_hits": 0,
+      "readiness_pct": 100
+    },
+    {
+      "standard": "IEC 62443-4-2",
+      "passed": true,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "total_hits": 0,
+      "readiness_pct": 100
+    },
+    {
+      "standard": "EU CRA",
+      "passed": true,
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "total_hits": 0,
+      "readiness_pct": 100
+    }
+  ]
+}

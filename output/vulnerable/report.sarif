@@ -1,0 +1,2072 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "qnx-guard",
+          "version": "1.0.0",
+          "informationUri": "https://github.com/qnx-guard/qnx-guard",
+          "rules": [
+            {
+              "id": "QNX7-APS-001",
+              "name": "QNX7-APS-001",
+              "shortDescription": {
+                "text": "Legacy QNX 7.1 APS partition budgets exceed 100% CPU"
+              },
+              "fullDescription": {
+                "text": "Sum of configured sched_aps CPU percentage budgets exceeds 100%, which fails kernel partition creation at boot."
+              },
+              "help": {
+                "text": "Ensure total sched_aps partition budgets sum to \u003c= 100% (leaving reserve capacity for System partition)."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "ISO 26262-6"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-001",
+              "name": "QNX8-BLD-001",
+              "shortDescription": {
+                "text": "ASLR explicitly disabled in procnto (-m~r)"
+              },
+              "fullDescription": {
+                "text": "procnto is invoked with -m~r as the effective final -m option, disabling Address Space Layout Randomization (enabled by default in QNX OS 8.0)."
+              },
+              "help": {
+                "text": "Remove '~r' from the final procnto -m argument (or explicitly use '-mr') to keep ASLR active."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "ISO/SAE 21434",
+                  "IEC 62443-4-2",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-002",
+              "name": "QNX8-BLD-002",
+              "shortDescription": {
+                "text": "Remote debugging daemon (qconn) enabled in production image"
+              },
+              "fullDescription": {
+                "text": "qconn provides unauthenticated remote process launch, memory inspection, and filesystem access over TCP (default port 8000)."
+              },
+              "help": {
+                "text": "Remove qconn from production IFS buildfiles. Use a separate dev buildfile or conditional debug overlay."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "UNECE R155",
+                  "IEC 62443-4-2",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-003",
+              "name": "QNX8-BLD-003",
+              "shortDescription": {
+                "text": "Instrumented kernel (procnto-*-instr) shipped in production profile"
+              },
+              "fullDescription": {
+                "text": "An instrumented kernel exposes kernel trace instrumentation hooks and adds runtime latency/attack surface unsuitable for locked-down production images."
+              },
+              "help": {
+                "text": "Switch .bootstrap to the non-instrumented kernel (e.g., procnto-smp) for production releases."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "ISO 26262-6",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-004",
+              "name": "QNX8-BLD-004",
+              "shortDescription": {
+                "text": "World-writable file or binary in IFS buildfile"
+              },
+              "fullDescription": {
+                "text": "An IFS entry specifies world-writable permissions (o+w / 0xx2 / 0xx6 / 0xx7), enabling tampering or local privilege escalation."
+              },
+              "help": {
+                "text": "Restrict IFS permissions to read/execute only (e.g., perms=0555 for binaries, perms=0444 for configs)."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "ISO/SAE 21434",
+                  "IEC 62443-4-2",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-005",
+              "name": "QNX8-BLD-005",
+              "shortDescription": {
+                "text": "SUID/SGID bit granted on IFS binary"
+              },
+              "fullDescription": {
+                "text": "Setuid/setgid binaries inside /proc/boot bypass least-privilege separation; QNX 8.0 recommends secpol types and fine-grained abilities instead."
+              },
+              "help": {
+                "text": "Remove setuid/setgid bits (04xxx/02xxx, +s) and launch the service with 'on -T \u003ctype\u003e -u \u003cuid\u003e:\u003cgid\u003e'."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "ISO/SAE 21434",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-006",
+              "name": "QNX8-BLD-006",
+              "shortDescription": {
+                "text": "Persistent service launched without secpol type (missing 'on -T')"
+              },
+              "fullDescription": {
+                "text": "A daemon is started in [+script] without 'on -T \u003csecpol_type\u003e', leaving it in the unrestricted default/init type."
+              },
+              "help": {
+                "text": "Wrap the daemon launch with 'on -T \u003cservice_type\u003e -u \u003cuid\u003e:\u003cgid\u003e \u003cbinary\u003e ...' after 'secpolpush'."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "ISO 26262-6",
+                  "ISO/SAE 21434",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-007",
+              "name": "QNX8-BLD-007",
+              "shortDescription": {
+                "text": "Persistent service launched as root (missing non-root UID via 'on -u' or '-U')"
+              },
+              "fullDescription": {
+                "text": "Running services as UID 0 widens blast radius if compromised; QNX 8.0 services should drop to dedicated non-root UIDs/GIDs."
+              },
+              "help": {
+                "text": "Assign a dedicated non-root UID/GID using 'on -u \u003cuid\u003e:\u003cgid\u003e' or the service's native '-U \u003cuid\u003e:\u003cgid\u003e' flag."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "ISO/SAE 21434",
+                  "UNECE R155",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-008",
+              "name": "QNX8-BLD-008",
+              "shortDescription": {
+                "text": "Shared-memory guard pages not enabled on procnto (-mg)"
+              },
+              "fullDescription": {
+                "text": "procnto does not enable '-mg' (guard pages before shared memory allocations, off by default). Guard pages detect linear buffer overflows across shm regions."
+              },
+              "help": {
+                "text": "Add 'g' to procnto's effective -m option (e.g., 'procnto-smp -mrg') for safety-critical builds."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "ISO 26262-6"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-009",
+              "name": "QNX8-BLD-009",
+              "shortDescription": {
+                "text": "Invalid mkifs attribute syntax (spaces around '=' or chained '[...]' blocks)"
+              },
+              "fullDescription": {
+                "text": "QNX mkifs strictly forbids spaces around '=' inside attributes and multiple '[...]' attribute blocks on a single line."
+              },
+              "help": {
+                "text": "Combine attributes into one bracket block with no spaces around '=', e.g. '[uid=100 gid=100 perms=0555]'."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-010",
+              "name": "QNX8-BLD-010",
+              "shortDescription": {
+                "text": "No system logger (slogger2) started in [+script]"
+              },
+              "fullDescription": {
+                "text": "Without slogger2 running early in boot, kernel, secpol, and service security telemetry cannot be captured via slog2info."
+              },
+              "help": {
+                "text": "Launch 'on -T slogger2_t -u 20:20 slogger2' immediately after 'secpolpush' in [+script]."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "EU CRA",
+                  "UNECE R155"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-BLD-011",
+              "name": "QNX8-BLD-011",
+              "shortDescription": {
+                "text": "Multiple -m options passed to procnto (only the last takes effect)"
+              },
+              "fullDescription": {
+                "text": "Per QNX 8.0 procnto semantics, when multiple -m options are specified, all earlier -m flags are silently ignored."
+              },
+              "help": {
+                "text": "Consolidate all memory flags into a single '-m' argument (e.g., '-mrg')."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "buildfile",
+                  "ISO 26262-6"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-COR-001",
+              "name": "QNX8-COR-001",
+              "shortDescription": {
+                "text": "secpolpush missing from IFS boot script despite security policy present"
+              },
+              "fullDescription": {
+                "text": "A .secpol file exists in the project, but [+script] never invokes 'secpolpush' to activate mandatory access control in procnto."
+              },
+              "help": {
+                "text": "Package '/proc/boot/secpol.bin' in the buildfile and invoke 'secpolpush' as the very first security step in [+script]."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "correlation",
+                  "ISO/SAE 21434",
+                  "IEC 62443-4-2",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-COR-002",
+              "name": "QNX8-COR-002",
+              "shortDescription": {
+                "text": "Service launched BEFORE secpolpush in [+script]"
+              },
+              "fullDescription": {
+                "text": "One or more daemons start prior to 'secpolpush', bypassing mandatory access control initialization or failing type transition."
+              },
+              "help": {
+                "text": "Move 'secpolpush' above all service launches in [+script]."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "correlation",
+                  "ISO 26262-6",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-COR-003",
+              "name": "QNX8-COR-003",
+              "shortDescription": {
+                "text": "Buildfile 'on -T \u003ctype\u003e' references a type not declared in .secpol"
+              },
+              "fullDescription": {
+                "text": "Boot script starts a service with a secpol type that does not exist in the project's policy files; the service will fail to spawn under enforcement."
+              },
+              "help": {
+                "text": "Declare the type in your .secpol file with minimal abilities/channels and recompile with secpolcompile."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "correlation",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-COR-004",
+              "name": "QNX8-COR-004",
+              "shortDescription": {
+                "text": "secpolpush invoked in [+script] but /proc/boot/secpol.bin not packaged in IFS"
+              },
+              "fullDescription": {
+                "text": "secpolpush defaults to loading /proc/boot/secpol.bin, yet no secpol.bin entry was found in the buildfile IFS payload."
+              },
+              "help": {
+                "text": "Add '[uid=0 gid=0 perms=0444] /proc/boot/secpol.bin=secpol.bin' to your .build file."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "correlation",
+                  "IEC 62443-4-2",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-COR-005",
+              "name": "QNX8-COR-005",
+              "shortDescription": {
+                "text": "Unused secpol type declared in policy but never referenced in buildfile"
+              },
+              "fullDescription": {
+                "text": "Dead policy types accumulate privilege debt over releases and complicate safety audits."
+              },
+              "help": {
+                "text": "Verify whether the type is spawned dynamically via secpol_posix_spawnattr_settypeid(); otherwise prune unused types."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "correlation",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-ELF-001",
+              "name": "QNX8-ELF-001",
+              "shortDescription": {
+                "text": "Binary has executable stack (NX disabled / QNT_STACK executable)"
+              },
+              "fullDescription": {
+                "text": "Either PT_GNU_STACK has PF_X set or the QNX ELF note QNT_STACK marks the stack executable, allowing direct shellcode execution on the stack."
+              },
+              "help": {
+                "text": "Link with '-Wl,-z,noexecstack' and ensure QNT_STACK executable flag is 'no' (verify via 'elfnote -t QNT_STACK -p \u003cbin\u003e')."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "elf",
+                  "IEC 62443-4-2",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-ELF-002",
+              "name": "QNX8-ELF-002",
+              "shortDescription": {
+                "text": "Binary not compiled as Position-Independent Executable (No PIE)"
+              },
+              "fullDescription": {
+                "text": "Fixed-address ET_EXEC binaries cannot benefit from QNX 8.0 ASLR (procnto -mr). qcc enables PIE by default unless '-nopie' was passed."
+              },
+              "help": {
+                "text": "Rebuild with 'qcc' defaults (remove '-nopie') or pass '-fPIE -pie'."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "elf",
+                  "IEC 62443-4-2",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-ELF-003",
+              "name": "QNX8-ELF-003",
+              "shortDescription": {
+                "text": "Missing Full RELRO (GOT/PLT overwrite exposure)"
+              },
+              "fullDescription": {
+                "text": "Binary lacks PT_GNU_RELRO and/or immediate binding (BIND_NOW). QNX 8.0 qcc enables Full RELRO by default."
+              },
+              "help": {
+                "text": "Link with '-Wl,-z,relro -Wl,-z,now' via qcc/q++."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "elf",
+                  "IEC 62443-4-2",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-ELF-004",
+              "name": "QNX8-ELF-004",
+              "shortDescription": {
+                "text": "Missing Stack Canary protection (__stack_chk_fail absent)"
+              },
+              "fullDescription": {
+                "text": "Binary has no stack smashing protector symbols. Invoking ntoaarch64-gcc/ntox86_64-gcc directly instead of qcc skips QNX's default '-fstack-protector-strong'."
+              },
+              "help": {
+                "text": "Compile through 'qcc' / 'q++' or explicitly pass '-fstack-protector-strong'."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "elf",
+                  "ISO 26262-6",
+                  "IEC 62443-4-2",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-ELF-005",
+              "name": "QNX8-ELF-005",
+              "shortDescription": {
+                "text": "Insecure RPATH/RUNPATH allows shared library hijacking"
+              },
+              "fullDescription": {
+                "text": "DT_RPATH or DT_RUNPATH contains a relative path ('.', '$ORIGIN/..') or world-writable directory ('/tmp', '/var/tmp')."
+              },
+              "help": {
+                "text": "Remove insecure RPATH/RUNPATH entries and rely on trusted '/proc/boot' / '/lib' search paths."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "elf",
+                  "IEC 62443-4-2",
+                  "UNECE R155"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-ELF-006",
+              "name": "QNX8-ELF-006",
+              "shortDescription": {
+                "text": "Sanitizer (libubsan) or unstripped DWARF debug info present in production binary"
+              },
+              "fullDescription": {
+                "text": "Shipping UBSan runtime or unstripped debug sections increases binary size, exposes internal symbols, and adds unpredictable abort paths in production."
+              },
+              "help": {
+                "text": "Disable '-fsanitize=undefined' and strip symbols (keep separate .sym files offline) for production releases."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "elf",
+                  "IEC 62443-4-2",
+                  "ISO 26262-6"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-ELF-007",
+              "name": "QNX8-ELF-007",
+              "shortDescription": {
+                "text": "AArch64 binary missing Pointer Authentication (PAC) / BTI hardening"
+              },
+              "fullDescription": {
+                "text": "QNX 8.0 recommends '-mbranch-protection=pac-ret+leaf' (with procnto -U) on AArch64 targets to defend against ROP/JOP chains."
+              },
+              "help": {
+                "text": "Compile AArch64 binaries with '-mbranch-protection=pac-ret+leaf' and enable 'procnto -U' on PAC-capable silicon."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "elf",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-LOG-001",
+              "name": "QNX8-LOG-001",
+              "shortDescription": {
+                "text": "Security policy denial / EPERM detected in slog2 runtime telemetry"
+              },
+              "fullDescription": {
+                "text": "slog2info / boot logs recorded a secpol violation, denied ability, or failed secpolpush event."
+              },
+              "help": {
+                "text": "Inspect the denied type and ability in slog2info, grant the minimal scoped permission if legitimate, or block the offending caller."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "slog2",
+                  "EU CRA",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-LOG-002",
+              "name": "QNX8-LOG-002",
+              "shortDescription": {
+                "text": "Kernel/process memory fault (SIGSEGV/SIGABRT/stack overflow) in slog2 log"
+              },
+              "fullDescription": {
+                "text": "procnto or a system service logged a fatal memory protection fault or stack canary trip during runtime/QEMU boot."
+              },
+              "help": {
+                "text": "Capture the core/trace with dumper/tracelogger and resolve the memory safety fault before release."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "slog2",
+                  "ISO 26262-6",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-LOG-003",
+              "name": "QNX8-LOG-003",
+              "shortDescription": {
+                "text": "Runtime security misconfiguration observed in QEMU / target boot log"
+              },
+              "fullDescription": {
+                "text": "Boot telemetry shows qconn started, ASLR disabled, or legacy io-pkt/APS failure at runtime."
+              },
+              "help": {
+                "text": "Fix the underlying IFS buildfile and re-verify on QEMU QNX 8.0 target."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "slog2",
+                  "UNECE R155",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-LOG-004",
+              "name": "QNX8-LOG-004",
+              "shortDescription": {
+                "text": "Real-time scheduling anomaly detected in tracelogger / traceprinter output"
+              },
+              "fullDescription": {
+                "text": "Trace telemetry indicates priority inversion, thread starvation, or dropped trace buffers impacting real-time determinism."
+              },
+              "help": {
+                "text": "Review thread priorities, use priority inheritance mutexes, and bound CPU utilization with sporadic scheduling or affinity."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "slog2",
+                  "ISO 26262-6"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-MIG-001",
+              "name": "QNX8-MIG-001",
+              "shortDescription": {
+                "text": "Discontinued Adaptive Partitioning Scheduler (APS) referenced for QNX 8.0 target"
+              },
+              "fullDescription": {
+                "text": "APS ([module=aps], sched_aps, on -X aps=, PROCMGR_AID_APS_ROOT) was discontinued and removed in QNX OS 8.0 to support the constant-time low-latency scheduler."
+              },
+              "help": {
+                "text": "Remove APS directives for QNX 8.0. Migrate CPU isolation to sporadic scheduling (SCHED_SPORADIC), per-thread runtime clocks, and explicit CPU affinity (on -R/-C)."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "migration",
+                  "ISO 26262-6"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-MIG-002",
+              "name": "QNX8-MIG-002",
+              "shortDescription": {
+                "text": "Deprecated legacy io-pkt network stack referenced on QNX 8.0 target"
+              },
+              "fullDescription": {
+                "text": "QNX SDP 8.0 drops legacy io-pkt (io-pkt-v4-hc / io-pkt-v6-hc) in favor of the FreeBSD 13.2-derived io-sock networking stack."
+              },
+              "help": {
+                "text": "Migrate network startup to 'on -T io_sock_t io-sock' and move driver/stack tunables to io-sock sysctl options."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "migration",
+                  "EU CRA",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-MIG-003",
+              "name": "QNX8-MIG-003",
+              "shortDescription": {
+                "text": "Legacy slogger v1 referenced instead of slogger2"
+              },
+              "fullDescription": {
+                "text": "Modern QNX 8.0 images rely on slogger2 / slog2info structured cyclic buffers rather than legacy slogger."
+              },
+              "help": {
+                "text": "Replace legacy 'slogger' with 'slogger2' under a dedicated secpol type and non-root UID."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "migration",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-POL-001",
+              "name": "QNX8-POL-001",
+              "shortDescription": {
+                "text": "Unrestricted high-risk process manager ability granted (PROCMGR_AID_*)"
+              },
+              "fullDescription": {
+                "text": "A secpol type is granted a root-equivalent ability (able_priv, xprocess_able, mac_policy, mem_phys without range, io, interrupt, reboot, prot_exec) without scoping."
+              },
+              "help": {
+                "text": "Remove unnecessary privileged abilities or constrain them with explicit address/UID subranges (e.g., 'mem_phys:0x1200000-0x1210000', 'setuid:100-110')."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "secpol",
+                  "ISO 26262-6",
+                  "ISO/SAE 21434",
+                  "IEC 62443-4-2",
+                  "UNECE R155"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-POL-002",
+              "name": "QNX8-POL-002",
+              "shortDescription": {
+                "text": "Overly broad path-space attach/link wildcard ('/' or '/*')"
+              },
+              "fullDescription": {
+                "text": "allow_attach or allow_link grants control over root '/' or top-level wildcard '/*', enabling pathname hijacking across the entire QNX resource manager namespace."
+              },
+              "help": {
+                "text": "Scope allow_attach/allow_link strictly to dedicated subpaths (e.g., '/dev/can0', '/dev/sensor/lidar')."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "secpol",
+                  "ISO 26262-6",
+                  "IEC 62443-4-2",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-POL-003",
+              "name": "QNX8-POL-003",
+              "shortDescription": {
+                "text": "Unscoped setuid/spawn_setuid/chroot ability without subrange"
+              },
+              "fullDescription": {
+                "text": "Granting setuid, spawn_setuid, setgid, or chroot without a numeric UID/GID or path subrange allows arbitrary escalation to UID 0."
+              },
+              "help": {
+                "text": "Restrict with an explicit non-zero subrange (e.g., 'setuid:1000-1050' or 'spawn_setuid:200,201')."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "secpol",
+                  "ISO/SAE 21434",
+                  "UNECE R155"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-POL-004",
+              "name": "QNX8-POL-004",
+              "shortDescription": {
+                "text": "Rule references undeclared secpol type"
+              },
+              "fullDescription": {
+                "text": "An allow, allow_attach, or allow_link statement uses a type that was never declared via 'type \u003cname\u003e;' or 'attribute \u003cname\u003e;', which fails secpolcompile."
+              },
+              "help": {
+                "text": "Declare the missing type with 'type \u003cname\u003e;' before referencing it in policy rules."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "secpol",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-POL-005",
+              "name": "QNX8-POL-005",
+              "shortDescription": {
+                "text": "Deprecated aps_root ability present in QNX 8.0 security policy"
+              },
+              "fullDescription": {
+                "text": "PROCMGR_AID_APS_ROOT (aps_root) controls legacy Adaptive Partitioning, which has been removed in QNX OS 8.0."
+              },
+              "help": {
+                "text": "Remove 'aps_root' from QNX 8.0 security policies."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "secpol",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-POL-006",
+              "name": "QNX8-POL-006",
+              "shortDescription": {
+                "text": "Overly broad channel_connect wildcard or self-transition abuse"
+              },
+              "fullDescription": {
+                "text": "Granting unrestricted 'channel_connect' without target type qualifier weakens QNX microkernel IPC isolation."
+              },
+              "help": {
+                "text": "Replace bare 'channel_connect' with explicit typed channel rules: 'allow \u003cclient_t\u003e \u003cserver_t\u003e:channel connect;'."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "secpol",
+                  "ISO 26262-6",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-SRC-001",
+              "name": "QNX8-SRC-001",
+              "shortDescription": {
+                "text": "Direct ThreadCtl(_NTO_TCTL_IO) or unrestricted PROCMGR_AID_IO in source"
+              },
+              "fullDescription": {
+                "text": "Requesting full hardware I/O privileges (_NTO_TCTL_IO) grants direct register/port access and breaks strict isolation when unnecessary."
+              },
+              "help": {
+                "text": "Use narrow _NTO_TCTL_IO_PRIV / memory-mapped ranges governed by secpol 'mem_phys:\u003cstart\u003e-\u003cend\u003e' instead of blanket I/O privileges."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "source",
+                  "ISO 26262-6",
+                  "ISO/SAE 21434"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-SRC-002",
+              "name": "QNX8-SRC-002",
+              "shortDescription": {
+                "text": "procmgr_ability() grants dangerous root ability or omits PROCMGR_AOP_LOCK"
+              },
+              "fullDescription": {
+                "text": "Calling procmgr_ability() programmatically with PROCMGR_AID_ABLE_PRIV/MEM_PHYS/MAC_POLICY or without locking abilities weakens least-privilege enforcement; QNX 8.0 recommends central secpol management."
+              },
+              "help": {
+                "text": "Move ability definitions into secpol (.secpol), drop root privileges early, and always lock remaining abilities with PROCMGR_AOP_LOCK."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "source",
+                  "ISO/SAE 21434",
+                  "IEC 62443-4-2"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-SRC-003",
+              "name": "QNX8-SRC-003",
+              "shortDescription": {
+                "text": "Unsafe memory-copy C API (strcpy/gets/sprintf) in QNX service source"
+              },
+              "fullDescription": {
+                "text": "Unbounded string/buffer functions introduce stack/heap overflow risk in safety-critical C/C++ resource managers."
+              },
+              "help": {
+                "text": "Replace with bounds-checked strlcpy/snprintf/memcpy with explicit size validation and enable _FORTIFY_SOURCE=2."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "source",
+                  "ISO 26262-6",
+                  "EU CRA"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-SRC-004",
+              "name": "QNX8-SRC-004",
+              "shortDescription": {
+                "text": "Deprecated QNX 7.1 SchedCtl(SCHED_APS_*) call in C/C++ source"
+              },
+              "fullDescription": {
+                "text": "Adaptive Partitioning Scheduler (APS) APIs were removed in QNX OS 8.0 and will fail compilation or runtime migration."
+              },
+              "help": {
+                "text": "Migrate to POSIX SCHED_SPORADIC, per-thread runtime clocks, or CPU runmask affinity."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "source",
+                  "ISO 26262-6"
+                ]
+              }
+            },
+            {
+              "id": "QNX8-SRC-005",
+              "name": "QNX8-SRC-005",
+              "shortDescription": {
+                "text": "Resource manager attaches directly to root path '/' or maps executable device memory"
+              },
+              "fullDescription": {
+                "text": "Calling resmgr_attach(..., \"/\", ...) hijacks the global pathname space; mmap_device_memory(..., PROT_EXEC, ...) violates W^X memory protection."
+              },
+              "help": {
+                "text": "Attach resource managers only under a dedicated '/dev/\u003cservice\u003e' path and map device memory with PROT_READ|PROT_WRITE|PROT_NOCACHE (never PROT_EXEC)."
+              },
+              "properties": {
+                "tags": [
+                  "qnx8",
+                  "source",
+                  "ISO 26262-6",
+                  "IEC 62443-4-2",
+                  "EU CRA"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "QNX8-BLD-001",
+          "level": "error",
+          "message": {
+            "text": "Effective procnto memory option '-m~r' disables ASLR (~r). Evidence: [module=aps] procnto-smp-instr -mr -m~r -vv"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-002",
+          "level": "error",
+          "message": {
+            "text": "Remote debug agent 'qconn' is started in [+script] under production profile. Evidence: qconn port=8000 \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-002",
+          "level": "error",
+          "message": {
+            "text": "Remote debugging daemon 'qconn' is packaged into a production IFS buildfile. Evidence: [uid=0 gid=0 perms=0755] /proc/boot/qconn=qconn"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 34
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-COR-002",
+          "level": "error",
+          "message": {
+            "text": "Service 'slogger2' starts at line 19 BEFORE 'secpolpush' at line 24. Evidence: slogger2 \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-COR-002",
+          "level": "error",
+          "message": {
+            "text": "Service 'qconn' starts at line 20 BEFORE 'secpolpush' at line 24. Evidence: qconn port=8000 \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-COR-002",
+          "level": "error",
+          "message": {
+            "text": "Service 'io-pkt-v6-hc' starts at line 21 BEFORE 'secpolpush' at line 24. Evidence: io-pkt-v6-hc -d virtio \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-ELF-001",
+          "level": "error",
+          "message": {
+            "text": "Binary permits executable stack pages, violating W^X protection. Evidence: QNX ELF note QNT_STACK (type=3) sets executable=yes (noexec flag=0)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "bin/sensor_gateway"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-LOG-002",
+          "level": "error",
+          "message": {
+            "text": "Fatal memory/stack fault detected in runtime log (procnto.1). Evidence: Dec 03 14:01:04.519 procnto.1 fault 11 Process sensor_gateway (pid=16388) terminated with SIGSEGV (memory fault)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "logs/slog2_boot.log"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-MIG-001",
+          "level": "error",
+          "message": {
+            "text": "Buildfile binds '[module=aps]' to procnto, but Adaptive Partitioning Scheduler (APS) was discontinued and removed in QNX OS 8.0. Evidence: [module=aps] procnto-smp-instr -mr -m~r -vv"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-MIG-001",
+          "level": "error",
+          "message": {
+            "text": "Boot script calls 'sched_aps', which is discontinued and absent in QNX OS 8.0. Evidence: sched_aps ADAS_CRIT 60 10"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-MIG-001",
+          "level": "error",
+          "message": {
+            "text": "Boot script calls 'sched_aps', which is discontinued and absent in QNX OS 8.0. Evidence: sched_aps TELEMATICS 50 5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-MIG-002",
+          "level": "error",
+          "message": {
+            "text": "Boot script launches deprecated 'io-pkt'; QNX SDP 8.0 requires 'io-sock'. Evidence: io-pkt-v6-hc -d virtio \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-MIG-002",
+          "level": "error",
+          "message": {
+            "text": "IFS packages legacy 'io-pkt' binary; QNX SDP 8.0 replaced io-pkt with 'io-sock'. Evidence: [uid=0 gid=0 perms=0755] /proc/boot/io-pkt-v6-hc=io-pkt-v6-hc"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 35
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-001",
+          "level": "error",
+          "message": {
+            "text": "Type 'sensor_gw_t' is granted high-privilege ability 'able_priv' (PROCMGR_AID_ABLE_PRIV). Evidence: allow sensor_gw_t self:ability { nonroot mem_phys io interrupt able_priv setuid aps_root channel_connect };"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-001",
+          "level": "error",
+          "message": {
+            "text": "Type 'sensor_gw_t' is granted high-privilege ability 'interrupt' (PROCMGR_AID_INTERRUPT). Evidence: allow sensor_gw_t self:ability { nonroot mem_phys io interrupt able_priv setuid aps_root channel_connect };"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-001",
+          "level": "error",
+          "message": {
+            "text": "Type 'sensor_gw_t' is granted high-privilege ability 'io' (PROCMGR_AID_IO). Evidence: allow sensor_gw_t self:ability { nonroot mem_phys io interrupt able_priv setuid aps_root channel_connect };"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-001",
+          "level": "error",
+          "message": {
+            "text": "Type 'sensor_gw_t' grants unscoped 'mem_phys' ability without address/UID subrange restriction. Evidence: allow sensor_gw_t self:ability { nonroot mem_phys io interrupt able_priv setuid aps_root channel_connect };"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-001",
+          "level": "error",
+          "message": {
+            "text": "Type 'telematics_t' is granted high-privilege ability 'mac_policy' (PROCMGR_AID_MAC_POLICY). Evidence: allow telematics_t self:ability { nonroot spawn_setuid:0-1000 mac_policy reboot };"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-001",
+          "level": "error",
+          "message": {
+            "text": "Type 'telematics_t' is granted high-privilege ability 'reboot' (PROCMGR_AID_REBOOT). Evidence: allow telematics_t self:ability { nonroot spawn_setuid:0-1000 mac_policy reboot };"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-002",
+          "level": "error",
+          "message": {
+            "text": "Type 'sensor_gw_t' can attach to overly broad path '/', enabling root namespace hijacking. Evidence: allow_attach sensor_gw_t /;"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-002",
+          "level": "error",
+          "message": {
+            "text": "Type 'telematics_t' can link overly broad path '/*'. Evidence: allow_link telematics_t /*;"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-SRC-005",
+          "level": "error",
+          "message": {
+            "text": "resmgr_attach() registers directly at root pathname '/' instead of a scoped '/dev/\u003cservice\u003e' mountpoint. Evidence: resmgr_attach(dpp, \u0026resmgr_attr, \"/\", _FTYPE_ANY, 0, \u0026connect_funcs, \u0026io_funcs, \u0026attr);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sensor_gateway.c"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-SRC-005",
+          "level": "error",
+          "message": {
+            "text": "mmap_device_memory() requests PROT_EXEC on MMIO memory, violating W^X hardware memory protection. Evidence: mmap_device_memory(NULL, 4096, PROT_READ | PROT_WRITE | PROT_EXEC, 0, 0x12000000);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sensor_gateway.c"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-003",
+          "level": "error",
+          "message": {
+            "text": "Instrumented microkernel 'procnto-smp-instr' is configured in a production profile. Evidence: [module=aps] procnto-smp-instr -mr -m~r -vv"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-004",
+          "level": "error",
+          "message": {
+            "text": "IFS entry grants world-writable permissions (perms=0777). Evidence: [uid=0] [gid = 0] [perms=0777] /proc/boot/sensor_gateway=bin/sensor_gateway"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-005",
+          "level": "error",
+          "message": {
+            "text": "IFS entry sets SUID/SGID mode bit (perms=4755). Evidence: [uid=0 gid=0 perms=4755] /proc/boot/diag_server=bin/diag_server"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 33
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-006",
+          "level": "error",
+          "message": {
+            "text": "Persistent service 'slogger2' is launched without 'on -T \u003csecpol_type\u003e'. Evidence: slogger2 \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-006",
+          "level": "error",
+          "message": {
+            "text": "Persistent service 'qconn' is launched without 'on -T \u003csecpol_type\u003e'. Evidence: qconn port=8000 \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-006",
+          "level": "error",
+          "message": {
+            "text": "Persistent service 'io-pkt-v6-hc' is launched without 'on -T \u003csecpol_type\u003e'. Evidence: io-pkt-v6-hc -d virtio \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-COR-003",
+          "level": "error",
+          "message": {
+            "text": "Buildfile launches 'diag_server' with 'on -T ghost_diag_t', but 'ghost_diag_t' is not declared in any .secpol file. Evidence: on -T ghost_diag_t diag_server \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-COR-004",
+          "level": "error",
+          "message": {
+            "text": "'qnx8-ecu.build' invokes 'secpolpush' at line 24, but no 'secpol.bin' payload is packaged in the IFS. Evidence: secpolpush without /proc/boot/secpol.bin"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-ELF-002",
+          "level": "error",
+          "message": {
+            "text": "Executable is linked as fixed-address ET_EXEC (No PIE) and cannot benefit from QNX 8.0 ASLR. Evidence: e_type=ET_EXEC (no PIE)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "bin/sensor_gateway"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-ELF-003",
+          "level": "error",
+          "message": {
+            "text": "Binary has None RELRO instead of Full RELRO (-Wl,-z,relro -Wl,-z,now). Evidence: RELRO=None"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "bin/sensor_gateway"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-ELF-004",
+          "level": "error",
+          "message": {
+            "text": "No stack canary symbols detected; binary may have been built with '-fno-stack-protector' or by invoking raw gcc instead of QNX 'qcc'. Evidence: __stack_chk_fail / __stack_chk_guard absent"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "bin/sensor_gateway"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-ELF-005",
+          "level": "error",
+          "message": {
+            "text": "Binary embeds insecure DT_RUNPATH='/tmp/untrusted' containing relative or writable path. Evidence: DT_RUNPATH=/tmp/untrusted"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "bin/sensor_gateway"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-LOG-001",
+          "level": "error",
+          "message": {
+            "text": "Security policy denial or secpolpush error logged by 'secpolpush.12301'. Evidence: Dec 03 14:01:02.405 secpolpush.12301 error* 2 secpolpush failed: /proc/boot/secpol.bin No such file or directory"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "logs/slog2_boot.log"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-LOG-001",
+          "level": "error",
+          "message": {
+            "text": "Security policy denial or secpolpush error logged by 'secpol.1'. Evidence: Dec 03 14:01:03.112 secpol.1 default* 3 secpol: ability mem_phys denied (EPERM) for sensor_gateway pid=16388"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "logs/slog2_boot.log"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-LOG-003",
+          "level": "error",
+          "message": {
+            "text": "Runtime hardening or QNX 8.0 compatibility error in boot telemetry (procnto.1). Evidence: Dec 03 14:01:02.044 procnto.1 vmm 0 WARNING: ASLR disabled via -m~r option"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "logs/slog2_boot.log"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-LOG-003",
+          "level": "error",
+          "message": {
+            "text": "Runtime hardening or QNX 8.0 compatibility error in boot telemetry (startup.2). Evidence: Dec 03 14:01:02.118 startup.2 boot 0 sched_aps: not supported on QNX OS 8.0 (ENOTSUP)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "logs/slog2_boot.log"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-LOG-003",
+          "level": "error",
+          "message": {
+            "text": "Runtime hardening or QNX 8.0 compatibility error in boot telemetry (qconn.12290). Evidence: Dec 03 14:01:02.210 qconn.12290 default* 0 qconn started listening on port 8000"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "logs/slog2_boot.log"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-LOG-003",
+          "level": "error",
+          "message": {
+            "text": "Runtime hardening or QNX 8.0 compatibility error in boot telemetry (io-pkt.12295). Evidence: Dec 03 14:01:02.312 io-pkt.12295 error* 1 io-pkt-v6-hc: binary not found / deprecated in QNX 8.0"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "logs/slog2_boot.log"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-003",
+          "level": "error",
+          "message": {
+            "text": "Type 'sensor_gw_t' grants unscoped 'setuid' ability without address/UID subrange restriction. Evidence: allow sensor_gw_t self:ability { nonroot mem_phys io interrupt able_priv setuid aps_root channel_connect };"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-003",
+          "level": "error",
+          "message": {
+            "text": "Type 'telematics_t' permits 'spawn_setuid:0-1000' which includes UID 0 (root escalation). Evidence: allow telematics_t self:ability { nonroot spawn_setuid:0-1000 mac_policy reboot };"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-004",
+          "level": "error",
+          "message": {
+            "text": "allow rule references undeclared target type 'ghost_bus_t'. Evidence: allow telematics_t ghost_bus_t:channel connect;"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-SRC-001",
+          "level": "error",
+          "message": {
+            "text": "Source requests unrestricted hardware I/O privileges via ThreadCtl(_NTO_TCTL_IO). Evidence: ThreadCtl(_NTO_TCTL_IO, 0);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sensor_gateway.c"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-SRC-002",
+          "level": "error",
+          "message": {
+            "text": "Source directly manipulates high-risk ability PROCMGR_AID_MEM_PHYS; manage via QNX 8.0 secpol instead. Evidence: procmgr_ability(0, PROCMGR_ADN_ROOT | PROCMGR_AOP_ALLOW | PROCMGR_AID_MEM_PHYS, PROCMGR_AID_EOL);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sensor_gateway.c"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-SRC-003",
+          "level": "error",
+          "message": {
+            "text": "Unbounded C string function 'strcpy()' exposes buffer overflow risk in QNX service. Evidence: strcpy(can_frame, argv[1]);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sensor_gateway.c"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-SRC-004",
+          "level": "error",
+          "message": {
+            "text": "Source calls deprecated QNX 7.1 APS API (SCHED_APS_*), which was removed in QNX OS 8.0. Evidence: SchedCtl(SCHED_APS_JOIN_PARTITION, \u0026join_parms, sizeof(join_parms));"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/sensor_gateway.c"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-007",
+          "level": "warning",
+          "message": {
+            "text": "Persistent service 'slogger2' runs as root (no non-root UID via 'on -u \u003cuid\u003e:\u003cgid\u003e' or '-U \u003cuid\u003e'). Evidence: slogger2 \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-007",
+          "level": "warning",
+          "message": {
+            "text": "Persistent service 'qconn' runs as root (no non-root UID via 'on -u \u003cuid\u003e:\u003cgid\u003e' or '-U \u003cuid\u003e'). Evidence: qconn port=8000 \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-007",
+          "level": "warning",
+          "message": {
+            "text": "Persistent service 'io-pkt-v6-hc' runs as root (no non-root UID via 'on -u \u003cuid\u003e:\u003cgid\u003e' or '-U \u003cuid\u003e'). Evidence: io-pkt-v6-hc -d virtio \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-007",
+          "level": "warning",
+          "message": {
+            "text": "Persistent service 'diag_server' runs as root (no non-root UID via 'on -u \u003cuid\u003e:\u003cgid\u003e' or '-U \u003cuid\u003e'). Evidence: on -T ghost_diag_t diag_server \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-007",
+          "level": "warning",
+          "message": {
+            "text": "Persistent service 'sensor_gateway' runs as root (no non-root UID via 'on -u \u003cuid\u003e:\u003cgid\u003e' or '-U \u003cuid\u003e'). Evidence: on -T sensor_gw_t sensor_gateway \u0026"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 28
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-009",
+          "level": "warning",
+          "message": {
+            "text": "Spaces around '=' inside mkifs attribute block are invalid (e.g., use '[uid=0]' instead of '[uid = 0]'). Evidence: [uid=0] [gid = 0] [perms=0777] /proc/boot/sensor_gateway=bin/sensor_gateway"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-009",
+          "level": "warning",
+          "message": {
+            "text": "Multiple '[...]' attribute blocks on a single line are invalid in QNX mkifs; combine attributes into one '[...]' block. Evidence: [uid=0] [gid = 0] [perms=0777] /proc/boot/sensor_gateway=bin/sensor_gateway"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 32
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-011",
+          "level": "warning",
+          "message": {
+            "text": "procnto specifies 2 separate -m options (r, ~r); QNX ignores all but the last '-m~r'. Evidence: [module=aps] procnto-smp-instr -mr -m~r -vv"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-ELF-006",
+          "level": "warning",
+          "message": {
+            "text": "Production binary contains unstripped DWARF .debug_info section. Evidence: unstripped DWARF .debug_info section"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "bin/sensor_gateway"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-LOG-004",
+          "level": "warning",
+          "message": {
+            "text": "Real-time scheduling or trace anomaly detected (tracelogger.16400). Evidence: Dec 03 14:01:05.002 tracelogger.16400 trace 0 WARNING: priority inversion detected on mutex 0x4020 (dropped events=12)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "logs/slog2_boot.log"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-005",
+          "level": "warning",
+          "message": {
+            "text": "Type 'sensor_gw_t' grants deprecated 'aps_root' ability; APS was removed in QNX OS 8.0. Evidence: allow sensor_gw_t self:ability { nonroot mem_phys io interrupt able_priv setuid aps_root channel_connect };"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-POL-006",
+          "level": "warning",
+          "message": {
+            "text": "Type 'sensor_gw_t' grants unscoped 'channel_connect' ability; prefer explicit 'allow sensor_gw_t \u003ctarget\u003e:channel connect;'. Evidence: allow sensor_gw_t self:ability { nonroot mem_phys io interrupt able_priv setuid aps_root channel_connect };"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-BLD-008",
+          "level": "note",
+          "message": {
+            "text": "procnto does not enable shared-memory guard pages ('-mg'). Evidence: [module=aps] procnto-smp-instr -mr -m~r -vv"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "qnx8-ecu.build"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-COR-005",
+          "level": "note",
+          "message": {
+            "text": "Secpol type 'unused_legacy_t' is declared but never launched via 'on -T' in any buildfile or connected in the IPC graph. Evidence: type unused_legacy_t;"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ecu.secpol"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "QNX8-ELF-007",
+          "level": "note",
+          "message": {
+            "text": "AArch64 binary lacks Pointer Authentication (PAC) branch protection (-mbranch-protection=pac-ret+leaf). Evidence: AArch64 GNU_PROPERTY_AARCH64_FEATURE_1_PAC absent"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "bin/sensor_gateway"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

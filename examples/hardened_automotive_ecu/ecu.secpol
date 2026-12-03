@@ -1,0 +1,31 @@
+# Hardened QNX OS 8.0 Security Policy (AFTER 15-Minute Codelab)
+# Compile with: secpolcompile -o secpol.bin ecu.secpol
+
+type init_t;
+type slogger2_t;
+type io_sock_t;
+type sensor_gw_t;
+type diag_t;
+
+# Init domain solely holds mac_policy to invoke secpolpush during early boot
+allow init_t self:ability { mac_policy };
+
+# System logger: minimal nonroot + scoped pathspace attach
+allow_attach slogger2_t /dev/slog2;
+allow slogger2_t self:ability { nonroot pathspace };
+
+# Modern QNX 8.0 io-sock stack: scoped socket path & non-root domain
+allow_attach io_sock_t /dev/socket;
+allow io_sock_t self:ability { nonroot pathspace };
+allow io_sock_t slogger2_t:channel connect;
+
+# ADAS Sensor Gateway: strictly scoped MMIO physical address subrange + private /dev/sensor path
+allow_attach sensor_gw_t /dev/sensor/can0;
+allow sensor_gw_t self:ability { nonroot mem_phys:0x12000000-0x12001000 };
+allow sensor_gw_t slogger2_t:channel connect;
+
+# Diagnostics Server: zero privileged abilities, explicit channel IPC to sensor_gw_t & slogger2_t
+allow_attach diag_t /dev/diag/uds;
+allow diag_t self:ability { nonroot };
+allow diag_t sensor_gw_t:channel connect;
+allow diag_t slogger2_t:channel connect;

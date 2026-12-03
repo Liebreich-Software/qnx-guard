@@ -2,8 +2,14 @@
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Go 1.24](https://img.shields.io/badge/Go-1.24_Zero_Dependencies-00ADD8.svg)](go.mod)
-[![Target](https://img.shields.io/badge/Target-QNX_OS_8.0-0ea5e9.svg)](#)
+[![Tests](https://img.shields.io/badge/Tests-53_Top--Level_%2F_112_Race--Checked_PASS-22c55e.svg)](#quick-start-30-seconds-zero-external-dependencies)
+[![Release](https://img.shields.io/badge/Release-v1.0.0_4--OS_Binaries-0ea5e9.svg)](https://github.com/Liebreich-Software/qnx-guard/releases/tag/v1.0.0)
 [![Standards](https://img.shields.io/badge/Standards-ISO_26262_|_ISO_21434_|_UNECE_R155_|_IEC_62443_|_EU_CRA-22c55e.svg)](#compliance-mapping)
+
+> **Live Interactive Codelab (GitHub Pages):** https://liebreich-software.github.io/qnx-guard/codelab.html
+> **Live Sample Dashboards:** [Vulnerable ECU (`0/100 Grade F`)](https://liebreich-software.github.io/qnx-guard/dashboard-vulnerable.html) · [Hardened ECU (`100/100 Grade A+`)](https://liebreich-software.github.io/qnx-guard/dashboard-hardened.html)
+> **Prebuilt Host Binaries (`v1.0.0`):** [Linux amd64/arm64 · macOS arm64 · Windows amd64](https://github.com/Liebreich-Software/qnx-guard/releases/tag/v1.0.0)
+> **Demo Video (`02:35`, `< 3:00` limit):** `[INSERT PUBLIC YOUTUBE URL — 1080p Demo Master Ready]`
 
 **QNX-Guard** is a zero-dependency, cross-platform (**Linux · macOS · Windows**) open-source developer host tool, CI/CD compliance gate, and interactive policy visualizer built specifically for **QNX OS 8.0 (SDP 8.0)**.
 
@@ -13,6 +19,32 @@ Unlike generic Linux scanners, QNX-Guard parses and **cross-correlates** all fiv
 3. **Cross-Artifact Correlation Engine (`.build` ↔ `.secpol`)** — Detects daemons launched *before* `secpolpush`, missing `/proc/boot/secpol.bin` payloads, `on -T <type>` referencing undeclared policy types, and dead/orphaned policy types.
 4. **Pure-Go `qchecksec`-Compatible ELF Inspector (`qnx-guard checksec`)** — Audits PIE, Full/Partial/None RELRO, NX stack, **authentic QNX `QNT_STACK` (`name="QNX"`, `type=3`) ELF notes**, Stack Canaries (`__stack_chk_fail`), `_FORTIFY_SOURCE`, insecure `DT_RPATH`/`DT_RUNPATH`, AArch64 PAC/BTI `.note.gnu.property`, and production `libubsan`/DWARF leaks.
 5. **QNX 7.1 → QNX 8.0 Migration Scanner + `slog2info` / `tracelogger` / C Source Auditor** — Flags discontinued QNX 7.1 **Adaptive Partitioning Scheduler (APS)** (`[module=aps]`, `sched_aps`, `aps_root`, `SCHED_APS_*`) and deprecated **`io-pkt`** references on QNX 8.0 targets (guiding migration to `SCHED_SPORADIC` + CPU affinity and FreeBSD 13.2-based `io-sock`), while also validating runtime `slog2info` logs, QEMU serial boot logs, and C/C++ `procmgr_ability()` / `ThreadCtl(_NTO_TCTL_IO)` / `resmgr_attach` source code.
+
+---
+
+## Architecture: 5-Layer QNX 8.0 Cross-Artifact Engine
+
+```text
+  ┌────────────────────────┐      on -T <type>      ┌───────────────────────────┐
+  │  qnx8-ecu.build (IFS)  │ ─────────────────────► │  ecu.secpol (MAC Policy)  │
+  │  procnto -mrg -U       │  secpolpush + bin      │  allow_attach / channels  │
+  │  [+script] boot order  │ ◄───────────────────── │  PROCMGR_AID_* subranges  │
+  └───────────┬────────────┘                        └─────────────┬─────────────┘
+              │ packages binaries                                 │ governs runtime
+              ▼                                                   ▼
+  ┌────────────────────────┐                        ┌───────────────────────────┐
+  │  ELF Binaries (qcc)    │                        │  slog2info / tracelogger  │
+  │  QNT_STACK (type=3)    │                        │  secpol denials / EPERM   │
+  │  PIE · RELRO · PAC     │                        │  C/C++ procmgr_ability()  │
+  └───────────┬────────────┘                        └─────────────┬─────────────┘
+              └──────────────────────┬────────────────────────────┘
+                                     ▼
+          ┌───────────────────────────────────────────────────────┐
+          │   qnx-guard (Single Go 1.24 Binary, 0 External Deps)  │
+          │   33 Deterministic Rules · Cross-Artifact Correlator  │
+          │   Outputs: Terminal | JSON | SARIF 2.1.0 | HTML SVG   │
+          └───────────────────────────────────────────────────────┘
+```
 
 ---
 

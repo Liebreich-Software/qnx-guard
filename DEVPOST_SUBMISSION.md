@@ -4,12 +4,19 @@
 > **Deadline:** December 15, 2026 · 14:00 EST
 > **Primary Track:** Category 4 — **Developer Tooling & Host Tools** (`$4,000` Category Winner / `$10,000` Grand Prize eligible)
 > **Bonus Prize Nominations:**
-> 1. **Best Codelab or Tutorial** (`$3,500`) — `CODELAB.md` + Interactive Web Codelab `docs/codelab.html` + `examples/` + `scripts/run_qemu_codelab.sh`
+> 1. **Best Codelab or Tutorial** (`$3,500`) — **Direct Public Codelab URL:** `https://liebreich-software.github.io/qnx-guard/codelab.html` (Markdown mirror: `https://github.com/Liebreich-Software/qnx-guard/blob/main/CODELAB.md` · + `examples/` + `scripts/run_qemu_codelab.sh`)
 > 2. **Best Use of QNX-specific Technologies** (`$3,500`) — Native QNX 8.0 `mkifs` `.build` ↔ `secpol` Cross-Artifact Correlation, `PROCMGR_AID_*` subrange auditor, QNX `QNT_STACK` (`name="QNX"`, `type=3`) ELF note inspector, `slog2info` parser, and QNX 7.1→8.0 `APS`/`io-sock` migration engine.
 
 ---
 
 ## 1. Copy-Paste Devpost Project Fields
+
+### Public Links
+- **Open-Source Repository (Apache-2.0):** `https://github.com/Liebreich-Software/qnx-guard`
+- **Direct Interactive Codelab URL (`$3,500` Bonus Field):** `https://liebreich-software.github.io/qnx-guard/codelab.html`
+- **Live Interactive Sample Dashboards:** `https://liebreich-software.github.io/qnx-guard/dashboard-vulnerable.html` (`0/100 Grade F`) · `https://liebreich-software.github.io/qnx-guard/dashboard-hardened.html` (`100/100 Grade A+`)
+- **Prebuilt Cross-Platform Binaries (`v1.0.0`):** `https://github.com/Liebreich-Software/qnx-guard/releases/tag/v1.0.0`
+- **Demo Video (YouTube, Public, `< 3:00` — Master `02:35` ready):** `[INSERT PUBLIC YOUTUBE URL]`
 
 ### Project Name
 **QNX-Guard: QNX OS 8.0 Safety, Security Policy & Migration Studio**
